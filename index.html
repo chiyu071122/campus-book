@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园二手书交易助手</title>
+<style>
+:root{
+  --brand:#1f4e8c; --brand2:#2f6db5; --bg:#f4f6fa; --card:#fff;
+  --line:#e3e8f0; --txt:#23303f; --muted:#7a8699; --ok:#2e9e6b; --warn:#e08a00;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Source Han Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:var(--bg);color:var(--txt);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+  padding:14px 20px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(31,78,140,.25)}
+header.top .wrap{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.logo .badge{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-weight:800}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav.menu a{color:#eaf1fb;padding:7px 13px;border-radius:8px;font-size:15px}
+nav.menu a:hover{background:rgba(255,255,255,.15)}
+nav.menu a.active{background:#fff;color:var(--brand);font-weight:600}
+main{max-width:1080px;margin:22px auto;padding:0 16px 60px}
+.hero{background:linear-gradient(135deg,#eaf1fb,#f7fbff);border:1px solid var(--line);
+  border-radius:14px;padding:22px 24px;margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:22px;color:var(--brand)}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.searchbar{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:220px;padding:11px 14px;border:1px solid #cdd6e4;border-radius:9px;font-size:15px}
+.btn{background:var(--brand);color:#fff;border:none;padding:11px 20px;border-radius:9px;
+  cursor:pointer;font-size:15px;font-weight:600}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.cats button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 15px;
+  cursor:pointer;font-size:14px;color:var(--txt)}
+.cats button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;
+  display:flex;flex-direction:column;transition:.15s;cursor:pointer}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(31,78,140,.14)}
+.cover{height:120px;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:15px;font-weight:700;padding:12px;text-align:center}
+.card .body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
+.card .title{font-weight:600;font-size:15px;margin-bottom:4px;line-height:1.35}
+.card .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+.card .cond{display:inline-block;background:#eef4fb;color:var(--brand);font-size:12px;
+  padding:1px 8px;border-radius:6px;margin-right:6px}
+.price{margin-top:auto;font-size:18px;color:#d23b3b;font-weight:700}
+.price .old{font-size:12px;color:var(--muted);font-weight:400;text-decoration:line-through;margin-left:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:22px 24px}
+.panel h2{margin:0 0 14px;font-size:19px;color:var(--brand)}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cdd6e4;border-radius:8px;font-size:14px;font-family:inherit}
+textarea{resize:vertical;min-height:70px}
+.err{color:#d23b3b;background:#fdecec;border:1px solid #f6c9c9;padding:9px 13px;border-radius:8px;margin-bottom:12px}
+.back{color:var(--muted);cursor:pointer;font-size:14px;margin-bottom:12px;display:inline-block}
+.detail{display:grid;grid-template-columns:260px 1fr;gap:26px}
+@media(max-width:720px){.detail{grid-template-columns:1fr}}
+.detail .cover{height:200px;border-radius:12px}
+.tag{display:inline-block;background:#eef4fb;color:var(--brand);font-size:12px;padding:2px 10px;border-radius:12px;margin:0 6px 6px 0}
+.kv{color:var(--muted);font-size:14px;margin:4px 0}
+.kv b{color:var(--txt)}
+.chat{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.msg{max-width:78%;padding:11px 15px;border-radius:13px;font-size:14px;white-space:pre-wrap}
+.msg.bot{background:#eef4fb;align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.chatain{display:flex;gap:10px}
+.chatain input{flex:1}
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mini .m{background:#f6f9fd;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{background:#f3f7fc;color:var(--brand)}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar .name{width:110px;font-size:14px;text-align:right;color:var(--muted)}
+.bar .track{flex:1;background:#eef2f8;border-radius:6px;height:22px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:6px;
+  color:#fff;font-size:12px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px}
+.statwrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:640px){.statwrap{grid-template-columns:1fr}}
+.stat{background:linear-gradient(135deg,#fff,#f3f7fc);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:center}
+.stat .num{font-size:30px;font-weight:800;color:var(--brand)}
+.stat .lb{color:var(--muted);font-size:13px}
+.tip{font-size:13px;color:var(--muted);margin-top:10px}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo"><div class="badge">书</div>校园二手书交易助手</div>
+  <nav class="menu" id="menu">
+    <a href="#/">首页</a>
+    <a href="#/publish">发布图书</a>
+    <a href="#/assistant">AI 咨询</a>
+    <a href="#/orders">我的订单</a>
+    <a href="#/stats">数据看板</a>
+  </nav>
+</div></header>
+<main id="app"></main>
+<div class="foot">校园二手书交易助手 · 纯前端离线应用 · 双击即可在浏览器打开</div>
+
+<script>
+/* 安全存储：部分浏览器隐私模式或在线预览沙箱会禁用 localStorage，
+   探测失败时自动降级为内存存储——所有页面与功能仍可使用，仅关闭页面后不保留数据 */
+var __mem = {};
+var __storeLimited = false;
+var store = (function(){
+  try { localStorage.setItem("__probe", "1"); localStorage.removeItem("__probe"); return localStorage; }
+  catch(e){
+    __storeLimited = true;
+    return { getItem:function(k){ return Object.prototype.hasOwnProperty.call(__mem,k)?__mem[k]:null; },
+             setItem:function(k,v){ __mem[k]=String(v); },
+             removeItem:function(k){ delete __mem[k]; } };
+  }
+})();
+
+/* 数据层（localStorage 替代 SQLite） */
+const SEED = [
+ ["高等数学（第七版·上册）","同济大学数学系","教材","高等数学",18,49.8,"九成新","全国统编教材，页面无笔记，附课后习题答案册。","数学,教材,考研,高数","张同学","微信号已脱敏"],
+ ["高等数学·课后习题全解指南","同济大学","辅导","高等数学",12,32.0,"八成新","同济七版配套习题详解，重点题已标注。","数学,习题,考研,高数","李同学","微信号已脱敏"],
+ ["线性代数（第六版）","同济大学数学系","教材","线性代数",10,29.8,"九成新","课本+配套学习辅导，几乎全新。","数学,教材,考研","王同学","QQ已脱敏"],
+ ["Python编程：从入门到实践","Eric Matthes","技术","程序设计",35,89.0,"九成新","含3个项目实战，书角微卷，内容完好。","编程,Python,计算机","赵同学","微信号已脱敏"],
+ ["深度学习","邱锡鹏","技术","神经网络",45,128.0,"八成新","国内经典DL教材，前几章有铅笔笔记可擦。","AI,深度学习,计算机,神经网络","孙同学","微信号已脱敏"],
+ ["机器学习","周志华","技术","机器学习",28,78.0,"九成新","西瓜书，附手写公式推导笔记本。","AI,机器学习,计算机","周同学","QQ已脱敏"],
+ ["计算机网络（第7版）","谢希仁","教材","计算机网络",20,49.0,"八成新","考研408指定教材，有重点划线。","计算机,考研,网络","吴同学","微信号已脱敏"],
+ ["数据结构与算法分析·C语言描述","Mark Weiss","技术","数据结构",22,65.0,"九成新","经典DS教材，少量折角。","计算机,数据结构,考研","郑同学","微信号已脱敏"],
+ ["活着","余华","文学","课外阅读",12,28.0,"八成新","畅销版，已读完，保存良好。","文学,小说,课外","陈同学","微信号已脱敏"],
+ ["三体（全三册）","刘慈欣","文学","课外阅读",40,93.0,"九成新","科幻经典，全套无缺失。","文学,科幻,小说","刘同学","QQ已脱敏"],
+ ["平凡的世界（全三部）","路遥","文学","课外阅读",30,98.0,"八成新","茅盾文学奖作品，封面轻微磨损。","文学,小说,课外","杨同学","微信号已脱敏"],
+ ["大学英语四级真题","星火考试","教材","大学英语",8,39.8,"九成新","近5年真题，答案单独成册未写。","英语,四级,教材,考研","黄同学","微信号已脱敏"],
+ ["概率论与数理统计（第四版）","浙大盛骤","教材","概率论",9,36.0,"八成新","考研数学必刷教材。","数学,教材,考研,概率","徐同学","QQ已脱敏"],
+ ["编译原理（龙书）","Alfred Aho","技术","编译原理",30,89.0,"九成新","计算机经典，有少量高亮。","计算机,考研,编译","马同学","微信号已脱敏"],
+ ["明朝那些事儿（全9册）","当年明月","文学","课外阅读",55,238.0,"九成新","历史通俗读物，全套九本无缺。","文学,历史,小说","朱同学","微信号已脱敏"],
+ ["人工智能：现代方法","Stuart Russell","技术","人工智能",60,168.0,"八成新","AI经典大部头，较重，校内自提。","AI,人工智能,计算机","胡同学","微信号已脱敏"],
+];
+
+function loadBooks(){
+  let bs = JSON.parse(store.getItem("books")||"null");
+  if(!bs){
+    const now=new Date().toISOString().slice(0,10);
+    bs = SEED.map((b,i)=>({id:i+1,title:b[0],author:b[1],category:b[2],course:b[3],price:b[4],
+      original_price:b[5],condition:b[6],intro:b[7],tags:b[8].split(","),seller:b[9],
+      contact:b[10],status:"在售",views:0,created:now}));
+    store.setItem("books",JSON.stringify(bs));
+  }
+  return bs.filter(b=>b.status==="在售").sort((a,b)=>b.id-a.id);
+}
+function allBooksRaw(){return JSON.parse(store.getItem("books")||"[]");}
+function saveBooks(list){store.setItem("books",JSON.stringify(list));}
+function getBook(id){return JSON.parse(store.getItem("books")||"[]").find(b=>b.id===+id);}
+function nextId(){const b=allBooksRaw();return b.length?Math.max.apply(null,b.map(x=>x.id))+1:1;}
+function addBook(d){const list=allBooksRaw();const id=nextId();
+  d.id=id;d.status="在售";d.views=0;d.created=new Date().toISOString().slice(0,10);
+  list.push(d);saveBooks(list);return id;}
+function bumpViews(id){const list=allBooksRaw();const b=list.find(x=>x.id===+id);if(b){b.views++;saveBooks(list);}}
+function loadOrders(){return JSON.parse(store.getItem("orders")||"[]");}
+function addOrder(o){const list=loadOrders();o.id=list.length?Math.max.apply(null,list.map(x=>x.id))+1:1;
+  o.status="待处理";o.created=new Date().toLocaleString("zh-CN");list.push(o);
+  store.setItem("orders",JSON.stringify(list));}
+
+/* AI 能力层（纯 JS 复刻语义检索/推荐/问答） */
+function tokenize(text){
+  text=(text||"").toLowerCase();
+  const words=text.match(/[a-z0-9]+/g)||[];
+  const han=text.match(/[\u4e00-\u9fa5]+/g)||[];
+  const grams=[];
+  han.forEach(seg=>{for(const ch of seg)grams.push(ch);
+    for(let i=0;i<seg.length-1;i++)grams.push(seg.substr(i,2));});
+  return words.concat(grams);
+}
+function tf(grams){const c={};grams.forEach(g=>c[g]=(c[g]||0)+1);
+  const o={};for(const k in c)o[k]=c[k]/grams.length;return o;}
+function norm(v){let s=0;for(const k in v)s+=v[k]*v[k];s=Math.sqrt(s)||1;
+  const o={};for(const k in v)o[k]=v[k]/s;return o;}
+function similarity(query,book){
+  const text=[book.title,book.author,book.category,(book.tags||[]).join(" "),book.intro,book.course].join(" ");
+  const q=norm(tf(tokenize(query))),d=norm(tf(tokenize(text)));
+  let s=0;for(const k in q){if(d[k])s+=q[k]*d[k];}return s;
+}
+function semanticSearch(q,books,k){
+  const scored=books.map(b=>[similarity(q,b),b]).filter(x=>x[0]>0.01);
+  scored.sort((a,b)=>b[0]-a[0]);return scored.slice(0,k||scored.length);
+}
+function recommend(book,books,k){
+  const key=b=>new Set((b.tags||[]).concat(b.category,b.course));
+  const base=key(book);const out=[];
+  books.forEach(b=>{if(b.id===book.id||b.status!=="在售")return;
+    let ov=0;base.forEach(x=>{if(key(b).has(x))ov++;});
+    const score=ov*0.3+similarity((book.tags||[]).join(" ")+book.title,b)*0.7;
+    if(score>0)out.push([score,b]);});
+  out.sort((a,b)=>b[0]-a[0]);return out.slice(0,k||6).map(x=>x[1]);
+}
+function ask(q,books){
+  const hits=semanticSearch(q,books,5);
+  if(hits.length){
+    let lines=["为你找到 "+hits.length+" 本相关在售图书："];
+    hits.slice(0,3).forEach(p=>{const b=p[1];lines.push("·《"+b.title+"》￥"+b.price+"（"+b.condition+"，"+b.category+"）");});
+    lines.push("可点击下方卡片查看详情、下单或留言议价；若需更精准结果，可补充书名/作者/课程关键词。");
+    return {answer:lines.join("\n"),books:hits.map(x=>x[1])};
+  }
+  return {answer:"抱歉，暂未找到高度匹配的书目。建议补充书名、作者或课程名称后再试；你也可以先『发布图书』，有同学上架后系统会推荐给你。",books:[]};
+}
+
+/* 视图渲染 */
+const app=document.getElementById("app");
+const COVER=["#1f4e8c","#2f6db5","#3a7ca5","#4a6fa5","#5a7fae","#2c5f8a"];
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function coverColor(t){let h=0;for(const c of (t||""))h=(h*31+c.charCodeAt(0))>>>0;return COVER[h%COVER.length];}
+function cardHTML(b){
+  const disc=b.original_price?('<span class="old">￥'+b.original_price+'</span>'):'';
+  return '<div class="card" onclick="location.hash=\'#/book/'+b.id+'\'">'+
+    '<div class="cover" style="background:'+coverColor(b.title)+'">'+esc(b.title)+'</div>'+
+    '<div class="body"><div class="title">'+esc(b.title)+'</div>'+
+    '<div class="meta">'+esc(b.author)+' · '+esc(b.category)+'</div>'+
+    '<div><span class="cond">'+esc(b.condition)+'</span></div>'+
+    '<div class="price">￥'+b.price+disc+'</div></div></div>';
+}
+function setActiveHash(){
+  const h=location.hash||"#/";
+  document.querySelectorAll("#menu a").forEach(function(a){
+    a.classList.toggle("active",a.getAttribute("href")===h||
+      (h.indexOf(a.getAttribute("href"))===0&&a.getAttribute("href")!=="#/"));
+  });
+}
+function viewHome(q,cat){
+  let books=loadBooks();let mode="browse";
+  if(q){books=semanticSearch(q,books,books.length).map(x=>x[1]);mode="search";}
+  if(cat)books=books.filter(b=>b.category===cat);
+  const cats=[...new Set(loadBooks().map(b=>b.category).filter(Boolean))];
+  let catbar='<div class="cats"><button class="'+(cat?"":"active")+'" onclick="goHome(\'\',\'\')">全部</button>'+
+    cats.map(function(c){return '<button class="'+(c===cat?"active":"")+'" onclick="goHome(\'\',\''+esc(c)+'\')">'+esc(c)+'</button>';}).join("")+'</div>';
+  const result=books.length?('<div class="grid">'+books.map(cardHTML).join("")+'</div>')
+    :'<div class="panel">暂无符合条件的在售图书。</div>';
+  app.innerHTML=
+    '<div class="hero"><h1>找书，就像和同学聊天一样</h1>'+
+    '<p>基于语义检索的校园二手书平台 · 支持「有没有高数课后习题解析」这类自然语言查询</p>'+
+    '<div class="searchbar"><input id="q" placeholder="输入书名、作者、课程或需求，如：有没有Python入门的书" value="'+esc(q||'')+'">'+
+    '<button class="btn" onclick="doSearch()">搜索</button></div></div>'+
+    (__storeLimited?'<div class="tip" style="color:var(--warn);margin-top:8px">提示：当前浏览器环境禁用了本地存储，已自动切换为临时模式——浏览、搜索、发布、下单均可正常使用，但关闭页面后数据不保留；在自己的电脑浏览器中直接打开本文件即可长期保存。</div>':'')+
+    (mode==="search"?'<p style="color:var(--muted)">「'+esc(q)+'」的语义检索结果（'+books.length+' 本）</p>':'')+
+    catbar+result;
+  document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch();});
+}
+function doSearch(){const q=document.getElementById("q").value.trim();location.hash="#/?q="+encodeURIComponent(q);}
+function goHome(q,cat){location.hash="#/?"+(q?("q="+encodeURIComponent(q)+"&"):"")+(cat?("cat="+encodeURIComponent(cat)):"");}
+function goBack(){ if(history.length>1){history.back();} else {location.hash="#/";} }
+function viewDetail(id){
+  const b=getBook(id);
+  if(!b){app.innerHTML='<div class="panel"><h2>该图书不存在或已被下架</h2>'+
+      '<p><a href="#/">← 返回首页继续找书</a></p></div>';return;}
+  bumpViews(id);
+  const recs=recommend(b,allBooksRaw(),4);
+  const tags=(b.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
+  app.innerHTML=
+    '<span class="back" onclick="goBack()">← 返回</span>'+
+    '<div class="panel"><div class="detail">'+
+    '<div><div class="cover" style="background:'+coverColor(b.title)+'">'+esc(b.title)+'</div>'+
+    '<p class="tip">浏览量 '+b.views+' · 发布于 '+b.created+'</p></div>'+
+    '<div><h2 style="margin:0 0 8px;font-size:22px;color:var(--brand)">'+esc(b.title)+'</h2>'+
+    '<div class="kv"><b>作者：</b>'+esc(b.author)+'</div>'+
+    '<div class="kv"><b>分类：</b>'+esc(b.category)+' / '+esc(b.course)+'</div>'+
+    '<div class="kv"><b>成色：</b>'+esc(b.condition)+'</div>'+
+    '<div class="kv"><b>卖家：</b>'+esc(b.seller)+'（联系方式：'+esc(b.contact)+'）</div>'+
+    '<div style="margin:10px 0">'+tags+'</div>'+
+    '<p>'+esc(b.intro)+'</p>'+
+    '<div class="price" style="font-size:26px;margin:12px 0">￥'+b.price+
+      (b.original_price?'<span class="old">￥'+b.original_price+'</span>':'')+'</div>'+
+    '<div class="searchbar"><input id="buyer" placeholder="你的称呼">'+
+    '<input id="offer" type="number" placeholder="议价金额(可选)" value="'+b.price+'"></div>'+
+    '<textarea id="msg" placeholder="给卖家留言，如：能否小刀？哪里自提？" style="margin-top:10px"></textarea>'+
+    '<button class="btn" style="margin-top:12px" onclick="placeOrder('+b.id+')">下单 / 留言议价</button>'+
+    '</div></div></div>'+
+    (recs.length?('<h2 style="color:var(--brand);margin:26px 0 12px">看了又看</h2><div class="grid">'+recs.map(cardHTML).join("")+'</div>'):'');
+}
+function placeOrder(id){
+  addOrder({book_id:id,title:getBook(id).title,
+    buyer:document.getElementById("buyer").value.trim()||"匿名买家",
+    offer:parseFloat(document.getElementById("offer").value||0)||0,
+    message:document.getElementById("msg").value.trim()});
+  window.__orderPlaced=true;
+  try{ alert("已提交！卖家会尽快与你联系（可在『我的订单』查看）。"); }catch(e){}
+  location.hash="#/orders";
+}
+function viewPublish(){
+  app.innerHTML='<div class="panel"><h2>发布二手书</h2>'+
+    '<div class="form-row"><div><label>书名 *</label><input id="title"></div>'+
+    '<div><label>作者</label><input id="author"></div></div>'+
+    '<div class="form-row"><div><label>分类</label><select id="category">'+
+      ["教材","辅导","技术","文学","其他"].map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div>'+
+    '<div><label>关联课程</label><input id="course" placeholder="如 高等数学"></div></div>'+
+    '<div class="form-row"><div><label>售价（￥）</label><input id="price" type="number" value="0"></div>'+
+    '<div><label>原价（￥）</label><input id="oprice" type="number" value="0"></div></div>'+
+    '<div class="form-row"><div><label>成色</label><select id="condition">'+
+      ["全新","九成新","八成新","七成新及以下"].map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div>'+
+    '<div><label>标签（逗号分隔）</label><input id="tags" placeholder="数学,考研"></div></div>'+
+    '<label>书籍简介</label><textarea id="intro"></textarea>'+
+    '<button class="btn" style="margin-top:14px" onclick="submitPublish()">立即发布</button>'+
+    '<div id="perr"></div></div>';
+}
+function submitPublish(){
+  const g=function(id){return document.getElementById(id).value.trim();};
+  const title=g("title");
+  if(!title){document.getElementById("perr").innerHTML='<div class="err" style="margin-top:12px">书名不能为空</div>';return;}
+  const id=addBook({title:title,author:g("author"),category:g("category"),course:g("course"),
+    price:parseFloat(g("price"))||0,original_price:parseFloat(g("oprice"))||0,
+    condition:g("condition"),intro:g("intro"),tags:g("tags").replace(/，/g,",").split(",").filter(Boolean),
+    seller:"匿名同学",contact:"微信号已脱敏"});
+  location.hash="#/book/"+id;
+}
+function viewAssistant(){
+  app.innerHTML='<div class="panel"><h2>AI 购书助手</h2>'+
+    '<p class="tip" style="margin:0 0 14px">用自然语言描述你的需求，助手会检索在售图书并给出建议。'+
+    '（本地语义匹配，零联网；如需接入大模型可另行扩展）</p>'+
+    '<div class="chat" id="chat"><div class="msg bot">你好！我是校园二手书助手，告诉我你想找什么书？'+
+    '例如：「有没有考研数学的资料」「推荐一本编程入门书」。</div></div>'+
+    '<div class="chatain"><input id="ainput" placeholder="输入你的问题…">'+
+    '<button class="btn" onclick="sendAsk()">发送</button></div></div>';
+  document.getElementById("ainput").addEventListener("keydown",function(e){if(e.key==="Enter")sendAsk();});
+}
+function sendAsk(){
+  const inp=document.getElementById("ainput");const q=inp.value.trim();if(!q)return;
+  const chat=document.getElementById("chat");
+  chat.insertAdjacentHTML("beforeend",'<div class="msg me">'+esc(q)+'</div>');
+  const r=ask(q,loadBooks());
+  chat.insertAdjacentHTML("beforeend",'<div class="msg bot">'+esc(r.answer)+'</div>');
+  if(r.books.length){
+    chat.insertAdjacentHTML("beforeend",'<div class="mini">'+
+      r.books.map(function(b){return '<div class="m" onclick="location.hash=\'#/book/'+b.id+'\'">《'+esc(b.title)+'》￥'+b.price+'</div>';}).join("")+'</div>');
+  }
+  inp.value="";chat.scrollTop=chat.scrollHeight;
+}
+function viewOrders(){
+  const os=loadOrders().slice().reverse();
+  const okBar=window.__orderPlaced?'<div style="background:#e8f6ef;border:1px solid #bfe5d1;color:#2e9e6b;padding:10px 14px;border-radius:9px;margin-bottom:14px">订单已提交成功！卖家会尽快与你联系。</div>':'';
+  window.__orderPlaced=false;
+  app.innerHTML=okBar+'<div class="panel"><h2>我的订单</h2>'+
+    (os.length?('<table><tr><th>书号</th><th>书名</th><th>买家</th><th>议价</th><th>留言</th><th>状态</th><th>时间</th></tr>'+
+      os.map(function(o){return '<tr><td>#'+o.id+'</td><td>'+esc(o.title||"")+'</td><td>'+esc(o.buyer)+'</td>'+
+        '<td>￥'+o.offer+'</td><td>'+esc(o.message||"")+'</td>'+
+        '<td><span class="cond">'+esc(o.status)+'</span></td><td>'+esc(o.created)+'</td></tr>';}).join("")+'</table>')
+      :'<div class="tip">暂无订单，去<a href="#/">首页</a>挑一本下单吧～</div>')+'</div>';
+}
+function viewStats(){
+  const books=loadBooks();
+  const cats={};let tp=0;
+  books.forEach(function(b){cats[b.category]=(cats[b.category]||0)+1;tp+=b.price||0;});
+  const avg=books.length?(tp/books.length).toFixed(1):0;
+  const maxc=Math.max.apply(null,Object.keys(cats).map(k=>cats[k]).concat([1]));
+  const bars=Object.entries(cats).sort(function(a,b){return b[1]-a[1];}).map(function(e){
+    return '<div class="bar"><div class="name">'+esc(e[0])+'</div><div class="track">'+
+    '<div class="fill" style="width:'+(e[1]/maxc*100)+'%">'+e[1]+'</div></div></div>';}).join("");
+  app.innerHTML='<div class="panel"><h2>数据看板</h2>'+
+    '<div class="statwrap"><div class="stat"><div class="num">'+books.length+'</div><div class="lb">在售图书（种）</div></div>'+
+    '<div class="stat"><div class="num">￥'+avg+'</div><div class="lb">平均售价</div></div>'+
+    '<div class="stat"><div class="num">'+Object.keys(cats).length+'</div><div class="lb">覆盖分类</div></div></div>'+
+    '<h2 style="font-size:16px">分类分布</h2>'+bars+'</div>';
+}
+/* hash 路由 */
+function route(){
+  try{
+    const h=location.hash||"#/";const parts=h.replace(/^#/,"").split("?");
+    const path=parts[0];const p=new URLSearchParams(parts[1]||"");setActiveHash();
+    if(path==="/"||path==="")return viewHome(p.get("q")||"",p.get("cat")||"");
+    if(path.indexOf("/book/")===0)return viewDetail(path.split("/")[2]);
+    if(path==="/publish")return viewPublish();
+    if(path==="/assistant")return viewAssistant();
+    if(path==="/orders")return viewOrders();
+    if(path==="/stats")return viewStats();
+    return viewHome("","");
+  }catch(err){
+    app.innerHTML='<div class="panel"><h2>该页面加载出错</h2>'+
+      '<p class="tip">'+esc(String(err&&err.message||err))+'</p>'+
+      '<a class="btn" style="display:inline-block;margin-top:6px" href="#/">返回首页</a></div>';
+  }
+}
+window.addEventListener("hashchange",route);
+function init(){ try{ loadBooks(); }catch(e){} route(); }
+init();
+</script>
+</body>
+</html>
